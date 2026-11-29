@@ -4,41 +4,37 @@
 #include <cstdlib>
 using namespace std;
 
-const int MAXOVERS = 20;       // most overs allowed in a match
-const int MAXB = 30;           // most deliveries stored for one over
-const int BALLS_PER_OVER = 6;  // legal balls in one over
-const int MAX_WICKETS = 10;    // a team is all out at 10 wickets
-const int PLAYERS = 11;        // batsmen in a team
-const int BOWLERS = 5;         // bowlers in a team
+const int MAXOVERS = 20; 
+const int MAXB = 30;           
+const int BALLS_PER_OVER = 6; 
+const int MAX_WICKETS = 10;    
+const int PLAYERS = 11;     
+const int BOWLERS = 5;         
 
-// ------------------------------------------------------------------
-// From CA-1: input function, Over record and over summary
-// ------------------------------------------------------------------
+// Over record and over summary
 
 // Asks again and again until the user types a number from lo to hi
 int readInt(int lo, int hi) {
     int x = 0;
     cin >> x;
     while (cin.fail() || x < lo || x > hi) {
-        if (cin.eof())           // input has ended, so stop the program
+        if (cin.eof())           
             exit(0);
-        cin.clear();             // remove the error caused by wrong input (like letters)
+        cin.clear();            
         cin.ignore(1000, '\n');  // throw away the wrong line
         cout << "Enter " << lo << " to " << hi << ": ";
         cin >> x;
     }
     return x;
 }
-
-// Everything about ONE over (still a simple structure, as in CA-1)
 struct Over {
-    int run[MAXB];    // runs off the bat on each delivery
-    int type[MAXB];   // 1 = runs, 2 = wicket, 3 = wide, 4 = no ball
-    int balls;        // deliveries stored (wides and no balls included)
-    int legal;        // legal balls bowled (over ends at 6)
-    int runs;         // total runs in the over (bat runs + extras)
-    int wickets;      // wickets in the over
-    int extras;       // extra runs (1 for each wide, 1 for each no ball)
+    int run[MAXB];    
+    int type[MAXB];   
+    int balls;        
+    int legal;        
+    int runs;         
+    int wickets;      
+    int extras;       
 };
 
 // Prints one over, for example: Over 1: 1 4 wd nb+2 W 6 0 1 | Runs 16 Wkts 1 Extras 2
@@ -56,15 +52,15 @@ void showOver(Over o, int no) {
     cout << "| Runs " << o.runs << " Wkts " << o.wickets << " Extras " << o.extras << "\n";
 }
 
-
+// Batsman: number, runs, balls faced, out or not out, strike rate
 class Batsman {
-private:                  // private data: only the class itself can change it (encapsulation)
-    int no;               // batting number 1 to 11
-    int runs;             // runs scored
-    int balls;            // balls faced
-    bool out;             // true when the batsman is dismissed
+private:                  // only the class itself can change it (encapsulation)
+    int no;               
+    int runs;            
+    int balls;           
+    bool out;             
 public:
-    Batsman() {           // constructor: runs automatically when the object is created
+    Batsman() {          
         no = 0;
         runs = 0;
         balls = 0;
@@ -85,7 +81,7 @@ public:
 
     // strike rate = runs scored per 100 balls
     double strikeRate() {
-        if (balls == 0)   // avoid dividing by zero
+        if (balls == 0) 
             return 0;
         return runs * 100.0 / balls;
     }
@@ -99,7 +95,7 @@ public:
             cout << "not out\n";
     }
 
-    friend bool moreRuns(Batsman a, Batsman b);   // friend function: allowed to read private data
+    friend bool moreRuns(Batsman a, Batsman b); 
 };
 
 // Friend function: true if batsman a scored more runs than batsman b
@@ -107,17 +103,17 @@ bool moreRuns(Batsman a, Batsman b) {
     return a.runs > b.runs;
 }
 
-// ------------------------------------------------------------------
-// Bowler
-// ------------------------------------------------------------------
+
+// Bowler: number, balls bowled, runs given, wickets taken, economy
+
 class Bowler {
 private:
     int no;               // bowler number 1 to 5
     int balls;            // legal balls bowled
-    int runs;             // runs given (bat runs + wides + no balls)
-    int wickets;          // wickets taken
+    int runs;             
+    int wickets;         
 public:
-    Bowler() {            // constructor
+    Bowler() {            
         no = 0;
         balls = 0;
         runs = 0;
@@ -155,14 +151,14 @@ public:
     }
 };
 
-// ------------------------------------------------------------------
-// Stats: totals of an innings, with overloaded operators (CA-3)
-// ------------------------------------------------------------------
+
+// Stats: totals of an innings, with overloaded operators 
+
 class Stats {
 private:
-    int runs, wickets, extras, balls;   // balls = legal balls
+    int runs, wickets, extras, balls;
 public:
-    Stats() {                           // constructor 1: all values 0
+    Stats() {                           
         runs = 0;
         wickets = 0;
         extras = 0;
@@ -236,7 +232,7 @@ public:
     }
 };
 
-// Derived class 1: T20 style, fast and loud
+// Derived class : T20 style, fast and loud
 class T20Commentary : public Commentary {
 public:
     ~T20Commentary() {
@@ -314,23 +310,22 @@ public:
     }
 };
 
-// ------------------------------------------------------------------
 // Innings  (one team batting)
-// ------------------------------------------------------------------
+
 class Innings {
 private:
-    string team;            // name of the batting team
-    int number;             // 1 for the first innings, 2 for the second
-    int maxOvers;           // overs in the match
-    int target;             // runs needed to win (0 in the first innings)
-    Batsman bat[PLAYERS];   // array of objects
-    Bowler bowl[BOWLERS];   // array of objects
-    Over ov[MAXOVERS];      // every over bowled so far
-    int overs;              // overs bowled so far
-    int runs, wickets, extras, legal;      // totals of the innings
-    int striker, nonStriker, nextIn;       // positions in bat[]
-    Commentary *com;                       // points to the commentary object (owned by Match)
-    static int totalInnings;               // static member: ONE copy shared by all Innings objects
+    string team;           
+    int number;             
+    int maxOvers;           
+    int target;             
+    Batsman bat[PLAYERS];  
+    Bowler bowl[BOWLERS];   
+    Over ov[MAXOVERS];   
+    int overs;           
+    int runs, wickets, extras, legal;     
+    int striker, nonStriker, nextIn;       
+    Commentary *com;                  
+    static int totalInnings;    
 
     void swapStrike() {     // the two batsmen change ends
         int temp = striker;
