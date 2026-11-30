@@ -4,40 +4,40 @@
 #include <cstdlib>
 using namespace std;
 
-const int MAXOVERS = 20; 
-const int MAXB = 30;           
-const int BALLS_PER_OVER = 6; 
-const int MAX_WICKETS = 10;    
-const int PLAYERS = 11;     
-const int BOWLERS = 5;         
+const int MAXOVERS = 20;
+const int MAXB = 30;
+const int BALLS_PER_OVER = 6;
+const int MAX_WICKETS = 10;
+const int PLAYERS = 11;
+const int BOWLERS = 5;
 
-// Over record and over summary
-
-// Asks again and again until the user types a number from lo to hi
+// keeps asking until the user enters a number from lo to hi
 int readInt(int lo, int hi) {
     int x = 0;
     cin >> x;
     while (cin.fail() || x < lo || x > hi) {
-        if (cin.eof())           
+        if (cin.eof())
             exit(0);
-        cin.clear();            
-        cin.ignore(1000, '\n');  // throw away the wrong line
+        cin.clear();
+        cin.ignore(1000, '\n');
         cout << "Enter " << lo << " to " << hi << ": ";
         cin >> x;
     }
     return x;
 }
+
+// record of one over; type[] holds 1 = runs, 2 = wicket, 3 = wide, 4 = no ball
 struct Over {
-    int run[MAXB];    
-    int type[MAXB];   
-    int balls;        
-    int legal;        
-    int runs;         
-    int wickets;      
-    int extras;       
+    int run[MAXB];
+    int type[MAXB];
+    int balls;
+    int legal;
+    int runs;
+    int wickets;
+    int extras;
 };
 
-// Prints one over, for example: Over 1: 1 4 wd nb+2 W 6 0 1 | Runs 16 Wkts 1 Extras 2
+// prints one over, for example: Over 1: 1 4 wd nb+2 W 6 0 1 | Runs 16 Wkts 1 Extras 2
 void showOver(Over o, int no) {
     cout << "Over " << no << ": ";
     for (int i = 0; i < o.balls; i++) {
@@ -52,15 +52,16 @@ void showOver(Over o, int no) {
     cout << "| Runs " << o.runs << " Wkts " << o.wickets << " Extras " << o.extras << "\n";
 }
 
-// Batsman: number, runs, balls faced, out or not out, strike rate
+// runs and balls of one batsman, with strike rate
 class Batsman {
-private:                  // only the class itself can change it (encapsulation)
-    int no;               
-    int runs;            
-    int balls;           
-    bool out;             
+private:
+    int no;
+    int runs;
+    int balls;
+    bool out;
 public:
-    Batsman() {          
+    // constructor: sets all values to 0
+    Batsman() {
         no = 0;
         runs = 0;
         balls = 0;
@@ -71,7 +72,6 @@ public:
         no = n;
     }
 
-    // the batsman faced one ball and scored r runs
     void faceBall(int r, bool wicket) {
         runs = runs + r;
         balls++;
@@ -79,9 +79,9 @@ public:
             out = true;
     }
 
-    // strike rate = runs scored per 100 balls
+    // strike rate = runs per 100 balls
     double strikeRate() {
-        if (balls == 0) 
+        if (balls == 0)
             return 0;
         return runs * 100.0 / balls;
     }
@@ -95,25 +95,23 @@ public:
             cout << "not out\n";
     }
 
-    friend bool moreRuns(Batsman a, Batsman b); 
+    // friend function: allowed to read the private data of Batsman
+    friend bool moreRuns(Batsman a, Batsman b);
 };
 
-// Friend function: true if batsman a scored more runs than batsman b
 bool moreRuns(Batsman a, Batsman b) {
     return a.runs > b.runs;
 }
 
-
-// Bowler: number, balls bowled, runs given, wickets taken, economy
-
+// balls, runs and wickets of one bowler, with economy
 class Bowler {
 private:
-    int no;               // bowler number 1 to 5
-    int balls;            // legal balls bowled
-    int runs;             
-    int wickets;         
+    int no;
+    int balls;
+    int runs;
+    int wickets;
 public:
-    Bowler() {            
+    Bowler() {
         no = 0;
         balls = 0;
         runs = 0;
@@ -124,7 +122,6 @@ public:
         no = n;
     }
 
-    // r = runs given on this ball, legalBall = false for a wide or no ball
     void addBall(int r, bool legalBall, bool wicket) {
         runs = runs + r;
         if (legalBall)
@@ -137,7 +134,7 @@ public:
         return balls > 0 || runs > 0;
     }
 
-    // economy = runs given per over (6 balls)
+    // economy = runs per over
     double economy() {
         if (balls == 0)
             return 0;
@@ -151,28 +148,27 @@ public:
     }
 };
 
-
-// Stats: totals of an innings, with overloaded operators 
-
+// totals of an innings, with overloaded operators
 class Stats {
 private:
     int runs, wickets, extras, balls;
 public:
-    Stats() {                           
+    Stats() {
         runs = 0;
         wickets = 0;
         extras = 0;
         balls = 0;
     }
 
-    Stats(int r, int w, int e, int b) { // constructor 2: same name, different parameters (function overloading)
+    // second constructor with parameters (function overloading)
+    Stats(int r, int w, int e, int b) {
         runs = r;
         wickets = w;
         extras = e;
         balls = b;
     }
 
-    // operator overloading: s1 + s2 merges the stats of two innings
+    // operator overloading: a + b merges the stats of two innings
     Stats operator+(Stats other) {
         Stats sum;
         sum.runs = runs + other.runs;
@@ -182,7 +178,7 @@ public:
         return sum;
     }
 
-    // operator overloading: s1 > s2 is true when s1 has more runs
+    // operator overloading: a > b compares the runs
     bool operator>(Stats other) {
         return runs > other.runs;
     }
@@ -190,10 +186,11 @@ public:
     int getRuns() { return runs; }
     int getWickets() { return wickets; }
 
-    friend ostream &operator<<(ostream &out, Stats s);   // lets us write: cout << s
+    // friend: lets us write cout << stats
+    friend ostream &operator<<(ostream &out, Stats s);
 };
 
-// operator overloading: prints the stats, for example: 16/1 in 1.0 overs, Extras 2, Run rate 16.00
+// operator overloading: cout << stats prints the totals
 ostream &operator<<(ostream &out, Stats s) {
     out << s.runs << "/" << s.wickets << " in " << s.balls / BALLS_PER_OVER << "."
         << s.balls % BALLS_PER_OVER << " overs, Extras " << s.extras;
@@ -202,26 +199,22 @@ ostream &operator<<(ostream &out, Stats s) {
     return out;
 }
 
-// ------------------------------------------------------------------
-// Commentary: abstract base class and three derived classes (CA-3)
-// ------------------------------------------------------------------
-
-// Abstract class: it has pure virtual functions (= 0), so no object of Commentary can be created.
-// Every derived class must write its own version of these functions.
+// abstract class: it has pure virtual functions (= 0), so no object of it can be created
 class Commentary {
 public:
-    virtual ~Commentary() {                    // virtual destructor
+    // virtual destructor: deleting a derived object through a base pointer runs both destructors
+    virtual ~Commentary() {
         cout << "Commentary destroyed.\n";
     }
 
-    virtual string styleName() = 0;            // pure virtual functions
-    virtual string forRuns(int r) = 0;         // r = runs off the bat (0 to 6)
+    // pure virtual functions: every derived class must write its own version
+    virtual string styleName() = 0;
+    virtual string forRuns(int r) = 0;
     virtual string forWicket() = 0;
     virtual string forWide() = 0;
-    virtual string forNoBall(int r) = 0;       // r = runs off the bat
+    virtual string forNoBall(int r) = 0;
 
-    // Normal function: chooses the right virtual function for the ball type.
-    // Which version runs depends on the object the pointer points to (polymorphism).
+    // chooses the virtual function for the ball type
     string say(int type, int r) {
         switch (type) {
         case 1:  return forRuns(r);
@@ -232,7 +225,7 @@ public:
     }
 };
 
-// Derived class : T20 style, fast and loud
+// derived classes: they override all the virtual functions in their own style
 class T20Commentary : public Commentary {
 public:
     ~T20Commentary() {
@@ -258,7 +251,6 @@ public:
     }
 };
 
-// Derived class 2: ODI style, balanced
 class ODICommentary : public Commentary {
 public:
     ~ODICommentary() {
@@ -284,7 +276,6 @@ public:
     }
 };
 
-// Derived class 3: Test style, calm and patient
 class TestCommentary : public Commentary {
 public:
     ~TestCommentary() {
@@ -310,32 +301,33 @@ public:
     }
 };
 
-// Innings  (one team batting)
-
+// one team batting
 class Innings {
 private:
-    string team;           
-    int number;             
-    int maxOvers;           
-    int target;             
-    Batsman bat[PLAYERS];  
-    Bowler bowl[BOWLERS];   
-    Over ov[MAXOVERS];   
-    int overs;           
-    int runs, wickets, extras, legal;     
-    int striker, nonStriker, nextIn;       
-    Commentary *com;                  
-    static int totalInnings;    
+    string team;
+    int number;
+    int maxOvers;
+    int target;
+    Batsman bat[PLAYERS];
+    Bowler bowl[BOWLERS];
+    Over ov[MAXOVERS];
+    int overs;
+    int runs, wickets, extras, legal;
+    int striker, nonStriker, nextIn;
+    // pointer to the commentary object (it is created and deleted by Match)
+    Commentary *com;
+    // static member: one copy shared by all Innings objects
+    static int totalInnings;
 
-    void swapStrike() {     // the two batsmen change ends
+    void swapStrike() {
         int temp = striker;
         striker = nonStriker;
         nonStriker = temp;
     }
 
 public:
-    Innings();              // constructor
-    ~Innings();             // destructor
+    Innings();
+    ~Innings();
     void begin(string t, int mo, int tg, Commentary *c);
     bool finished();
     void bowlOver(int b);
@@ -347,11 +339,11 @@ public:
 
     int getRuns() { return runs; }
     int getWickets() { return wickets; }
-    Stats getStats() { return Stats(runs, wickets, extras, legal); }   // totals of this innings
-    static int getTotal() { return totalInnings; }   // static member function
+    Stats getStats() { return Stats(runs, wickets, extras, legal); }
+    static int getTotal() { return totalInnings; }
 };
 
-int Innings::totalInnings = 0;   // the static member is created and set to 0 here
+int Innings::totalInnings = 0;
 
 Innings::Innings() {
     team = "";
@@ -363,10 +355,10 @@ Innings::Innings() {
     wickets = 0;
     extras = 0;
     legal = 0;
-    striker = 0;         // batsman 1 is on strike
-    nonStriker = 1;      // batsman 2 is at the other end
-    nextIn = 2;          // batsman 3 comes in next
-    com = 0;             // no commentary object yet
+    striker = 0;
+    nonStriker = 1;
+    nextIn = 2;
+    com = 0;
     for (int i = 0; i < PLAYERS; i++)
         bat[i].setNo(i + 1);
     for (int i = 0; i < BOWLERS; i++)
@@ -377,17 +369,16 @@ Innings::~Innings() {
     cout << "Innings object destroyed.\n";
 }
 
-// Starts the innings: batting team, match overs, target and the commentary object
 void Innings::begin(string t, int mo, int tg, Commentary *c) {
     team = t;
     maxOvers = mo;
     target = tg;
     com = c;
-    totalInnings++;           // one more innings has started
+    totalInnings++;
     number = totalInnings;
 }
 
-// The innings ends when all overs are bowled, the team is all out, or the target is reached
+// the innings ends after all overs, 10 wickets, or when the target is reached
 bool Innings::finished() {
     if (overs == maxOvers)
         return true;
@@ -398,19 +389,20 @@ bool Innings::finished() {
     return false;
 }
 
-// Plays one over ball by ball. b = position of the bowler in bowl[] (0 to 4)
+// plays one over ball by ball; b is the bowler (0 to 4)
 void Innings::bowlOver(int b) {
-    Over o = {};      // record of this over, every value starts at 0
+    // every value of the over starts at 0
+    Over o = {};
     cout << "\n--- Over " << overs + 1 << " | Bowler " << b + 1
          << " | On strike: Batsman " << striker + 1
          << ", other end: Batsman " << nonStriker + 1 << " ---\n";
 
     while (o.legal < BALLS_PER_OVER && !finished()) {
         cout << "Ball " << o.legal + 1 << " (1.Runs 2.Wicket 3.Wide 4.No ball): ";
-        int t = readInt(1, 4);        // type of this ball
-        int r = 0;                    // runs off the bat
-        int e = 0;                    // extra runs (1 for a wide or a no ball)
-        bool legalBall = true;        // false for a wide or a no ball
+        int t = readInt(1, 4);
+        int r = 0;
+        int e = 0;
+        bool legalBall = true;
         bool wicket = false;
 
         switch (t) {
@@ -421,11 +413,11 @@ void Innings::bowlOver(int b) {
         case 2:
             wicket = true;
             break;
-        case 3:                       // wide: 1 extra, not a legal ball
+        case 3:
             e = 1;
             legalBall = false;
             break;
-        case 4:                       // no ball: 1 extra + bat runs, not a legal ball
+        case 4:
             cout << "Runs off bat (0-6): ";
             r = readInt(0, 6);
             e = 1;
@@ -433,15 +425,15 @@ void Innings::bowlOver(int b) {
             break;
         }
 
-        // commentary: the same call gives a different line for T20, ODI and Test
+        // commentary: the text depends on the object that com points to
         cout << "   Commentary: " << com->say(t, r) << "\n";
 
-        // 1. update the batsman and the bowler
-        if (t != 3)                   // the striker faces every ball except a wide
+        // update the batsman and the bowler (a wide is not faced by the batsman)
+        if (t != 3)
             bat[striker].faceBall(r, wicket);
         bowl[b].addBall(r + e, legalBall, wicket);
 
-        // 2. update the over record and the innings totals together
+        // update the over and the innings totals
         o.runs = o.runs + r + e;
         runs = runs + r + e;
         o.extras = o.extras + e;
@@ -455,27 +447,28 @@ void Innings::bowlOver(int b) {
             wickets++;
         }
 
-        // 3. save the ball for the over summary, only if there is space left
+        // save the ball for the over summary
         if (o.balls < MAXB) {
             o.type[o.balls] = t;
             o.run[o.balls] = r;
             o.balls++;
         }
 
-        // 4. who is on strike for the next ball?
+        // who is on strike for the next ball? a wicket brings in the next batsman, odd runs make the batsmen cross
         if (wicket) {
-            if (wickets < MAX_WICKETS) {   // a new batsman comes in at the striker's end
+            if (wickets < MAX_WICKETS) {
                 striker = nextIn;
                 nextIn++;
             }
-        } else if (r % 2 == 1) {           // odd runs: the batsmen cross
+        } else if (r % 2 == 1) {
             swapStrike();
         }
     }
 
+    // store the over; the batsmen change ends
     ov[overs] = o;
     overs++;
-    swapStrike();                          // batsmen change ends at the end of an over
+    swapStrike();
     showOver(o, overs);
 }
 
@@ -490,7 +483,6 @@ void Innings::showScore() {
              << maxOvers * BALLS_PER_OVER - legal << " balls\n";
 }
 
-// Shows only the batsmen who have come in to bat
 void Innings::showBatting() {
     cout << "\n" << team << " batting:\n";
     for (int i = 0; i < nextIn; i++)
@@ -504,7 +496,6 @@ void Innings::showBowling() {
             bowl[i].show();
 }
 
-// Finds the highest scorer using the friend function moreRuns()
 void Innings::showTopScorer() {
     int best = 0;
     for (int i = 1; i < nextIn; i++)
@@ -514,7 +505,7 @@ void Innings::showTopScorer() {
     bat[best].show();
 }
 
-// Menu of one innings. Returns true to go on to the next step, false to exit the program
+// menu of one innings; returns false if the user chooses Exit
 bool Innings::play() {
     cout << "\n========== INNINGS " << number << ": " << team << " batting ==========\n";
     if (target > 0)
@@ -562,22 +553,22 @@ bool Innings::play() {
     return false;
 }
 
-// ------------------------------------------------------------------
-// Match  (two teams, two innings, one commentary object)
-// ------------------------------------------------------------------
+// two teams, two innings and one commentary object
 class Match {
 private:
     string teamA, teamB;
     int overs;
-    Commentary *com;           // base-class pointer: points to a T20, ODI or Test commentary object
-    Innings first, second;     // objects inside another object
+    // base-class pointer: it will point to a T20, ODI or Test object
+    Commentary *com;
+    Innings first, second;
 public:
-    Match(string a, string b, int ov, int style) {     // constructor with parameters
+    Match(string a, string b, int ov, int style) {
         teamA = a;
         teamB = b;
         overs = ov;
+        // a base-class pointer can hold a derived object; the user's style decides which one
         if (style == 1)
-            com = new T20Commentary();     // a base-class pointer can hold a derived object
+            com = new T20Commentary();
         else if (style == 2)
             com = new ODICommentary();
         else
@@ -586,9 +577,10 @@ public:
              << " overs, commentary: " << com->styleName() << "\n";
     }
 
-    ~Match() {                              // destructor
+    ~Match() {
         cout << "Match object destroyed.\n";
-        delete com;     // the virtual destructor makes sure the derived destructor runs too
+        // the Match created com, so the Match deletes it
+        delete com;
     }
 
     void play();
@@ -596,28 +588,30 @@ public:
 };
 
 void Match::play() {
-    first.begin(teamA, overs, 0, com);                    // first innings has no target
+    first.begin(teamA, overs, 0, com);
     if (!first.play())
         return;
-    second.begin(teamB, overs, first.getRuns() + 1, com); // target = first innings runs + 1
+    // target for the second innings = first innings runs + 1
+    second.begin(teamB, overs, first.getRuns() + 1, com);
     if (!second.play())
         return;
     showResult();
 }
 
+// uses the overloaded operators of Stats: << prints, > compares, + merges
 void Match::showResult() {
     Stats a = first.getStats();
     Stats b = second.getStats();
     cout << "\n========== RESULT ==========\n";
-    cout << teamA << ": " << a << "\n";      // uses the overloaded <<
+    cout << teamA << ": " << a << "\n";
     cout << teamB << ": " << b << "\n";
-    if (b > a)                                // uses the overloaded >
+    if (b > a)
         cout << teamB << " won by " << MAX_WICKETS - b.getWickets() << " wicket(s).\n";
     else if (a > b)
         cout << teamA << " won by " << a.getRuns() - b.getRuns() << " runs.\n";
     else
         cout << "Match tied.\n";
-    cout << "Both innings together: " << a + b << "\n";   // uses the overloaded + and <<
+    cout << "Both innings together: " << a + b << "\n";
 }
 
 int main() {
@@ -631,9 +625,9 @@ int main() {
     cout << "Commentary style (1.T20  2.ODI  3.Test): ";
     int style = readInt(1, 3);
 
-    Match m(a, b, matchOvers, style);   // creates the Match, which creates its two Innings
+    Match m(a, b, matchOvers, style);
     m.play();
 
-    cout << "\nInnings played: " << Innings::getTotal() << "\n";   // static function, no object needed
+    cout << "\nInnings played: " << Innings::getTotal() << "\n";
     return 0;
 }
